@@ -12,3 +12,6 @@ graphify-out/
 backend/stats.db
 backend/stats.db-wal
 backend/stats.db-shm
+
+# Market analysis output
+backend/market_analysis_out/

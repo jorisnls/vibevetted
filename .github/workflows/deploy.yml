@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "backend/**"
+      - "deploy/**"
       - ".github/workflows/deploy.yml"
 
 concurrency:
@@ -28,4 +29,7 @@ jobs:
             git reset --hard origin/main
             cd backend
             venv/bin/pip install -r requirements.txt
+            chown -R vibevetted:vibevetted /opt/vibevetted
+            install -m 644 /opt/vibevetted/deploy/vibevetted-backend.service /etc/systemd/system/
+            systemctl daemon-reload
             systemctl restart vibevetted-backend
