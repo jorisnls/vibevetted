@@ -30,7 +30,6 @@ def _is_likely_placeholder(secret: str) -> bool:
         return True
     if _PLACEHOLDER_RE.search(secret):
         return True
-    # Low entropy = not a real secret (real API keys are highly random)
     if _entropy(secret) < 2.5:
         return True
     return False
@@ -47,7 +46,7 @@ def run_gitleaks(repo_path: Path) -> list[Finding]:
     if result.returncode == 0:
         return []
     if result.returncode == 126:
-        raise RuntimeError(f"gitleaks failed: {result.stderr}")
+        raise RuntimeError(f"gitleaks failed")
     if not result.stdout.strip():
         return []
 

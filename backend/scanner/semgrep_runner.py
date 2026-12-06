@@ -45,6 +45,9 @@ def run_semgrep(repo_path: Path) -> list[Finding]:
 
     config_args = [arg for cfg in SEMGREP_CONFIGS for arg in ("--config", cfg)]
 
+    if _is_intentionally_vulnerable(repo_path):
+        return []
+    
     result = subprocess.run(
         ['semgrep', *config_args, '--json', str(repo_path)],
         capture_output=True,
@@ -52,10 +55,13 @@ def run_semgrep(repo_path: Path) -> list[Finding]:
         timeout=120
     )
 
-    data = json.loads(result.stdout)
-
-    if _is_intentionally_vulnerable(repo_path):
-        return []
+    if result.returncode not in (0,1):
+        raise RuntimeError(f"Semgrep scan failed with exit code: {result.returncode}")
+    
+    try: 
+        data = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        raise RuntimeError(f"Semgrep scan failed")
 
     findings = []
 
